@@ -1,5 +1,13 @@
 # @lar-works/design-system
 
+## 0.9.0
+
+### Minor Changes
+
+- [#43](https://github.com/maddec01/lar-web/pull/43) [`b97911d`](https://github.com/maddec01/lar-web/commit/b97911d737ea0f42e303f6909ddc06df891d8fc2) Thanks [@maddec01](https://github.com/maddec01)! - Add `ColumnChart` (one measure over a period as columns, read by pointer or arrow keys, with a hidden table),
+  `RankedList` (a dense ranked list with covers, a share hairline and whole-row links) and `MetricOverview` (headline
+  figures beside a chart).
+
 ## 0.8.0
 
 ### Minor Changes
