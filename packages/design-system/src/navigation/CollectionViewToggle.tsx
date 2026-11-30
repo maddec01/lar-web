@@ -152,6 +152,9 @@ export function CollectionViewToggle({
     );
 }
 
+/** The icon button's hit area, which reaches 4px past a lone button, stays inside its segment here: the group is the
+ *  target, and an area past the track's 2px padding overflowed it, scrolling the group and showing a scrollbar as a
+ *  view was picked. */
 function buttonClasses(active: boolean, size: 'sm' | 'md'): string {
-    return `${size === 'sm' ? 'size-6 **:data-[slot=icon]:size-3.5' : 'size-8'} p-0 ${active ? 'segment-chosen' : 'text-fg-muted'}`;
+    return `${size === 'sm' ? 'size-6 **:data-[slot=icon]:size-3.5' : 'size-8'} p-0 before:inset-0 ${active ? 'segment-chosen' : 'text-fg-muted'}`;
 }
