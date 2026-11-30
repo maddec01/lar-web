@@ -148,3 +148,36 @@ export const LoadingGroup: Story = {
         <DrilldownDemo {...args} loadingGenres />
     ),
 };
+
+/** One group, such as people: it opens straight on its searchable list, with no way back to drill out of. */
+export const SingleGroup: Story = {
+    args: {
+        allLabel: 'All users',
+        label: 'All users',
+        groups: [
+            {
+                id: 'users',
+                label: 'Users',
+                allLabel: 'All users',
+                items: [
+                    { id: 'marta', label: 'Marta Ventura' },
+                    { id: 'tomas', label: 'Tomás Reis' },
+                    { id: 'ines', label: 'Inês Duarte' },
+                ],
+                loading: false,
+                loadingLabel: 'Loading people',
+                noResultsLabel: 'No one matches',
+                searchLabel: 'Search people',
+                onChange: fn(),
+            },
+        ],
+    },
+    render: (args) => (
+        <div className="h-96">
+            <DrilldownBrowseSelector {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'All users' }));
+    },
+};
