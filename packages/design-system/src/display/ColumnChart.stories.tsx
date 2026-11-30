@@ -52,3 +52,8 @@ export const ManyColumns: Story = {
 export const Empty: Story = {
     args: { bars: minutes.map((_, index) => ({ start: start + index * DAY, value: 0 })), summary: '' },
 };
+
+/** One bucket, such as all history that fits in one day: its date centred under it. */
+export const SingleColumn: Story = {
+    args: { bars: [{ start, value: 42 }], summary: 'Busiest: Tue, Nov 24 · 42 min' },
+};

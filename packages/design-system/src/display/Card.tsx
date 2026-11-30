@@ -91,11 +91,11 @@ function hover({
     navigates: boolean;
     attention: CardProps['attention'];
 }): string {
-    const fill = interactive ? 'hover:bg-fill-hover' : 'has-[[data-slot=link-overlay]]:hover:bg-fill-hover';
+    const fill = interactive ? 'hover:bg-fill-hover' : 'has-[[data-card-link]]:hover:bg-fill-hover';
 
     if (attention) return fill;
 
-    return `${fill} ${navigates ? 'hover:border-line-hover' : 'has-[[data-slot=link-overlay]]:hover:border-line-hover'}`;
+    return `${fill} ${navigates ? 'hover:border-line-hover' : 'has-[[data-card-link]]:hover:border-line-hover'}`;
 }
 
 /** The card for compositions (the design system's own and an app's UI layer), which may size it with a class. */
@@ -155,6 +155,7 @@ export function CardBase({
         >
             {navigates ? (
                 <LinkOverlayBase
+                    data-card-link
                     href={href}
                     aria-label={label}
                     className="absolute inset-0 rounded-[inherit]"
@@ -244,7 +245,8 @@ export function CardHeader({
     aside,
 }: CardHeaderProps) {
     return (
-        <div className="flex min-w-0 items-start gap-3">
+        // A lone title centres on its tile; with lines above or under it, the block starts at the tile's top.
+        <div className={`flex min-w-0 gap-3 ${eyebrow || subtitle ? 'items-start' : 'items-center'}`}>
             {leading ? (
                 <span
                     aria-hidden="true"
@@ -259,7 +261,12 @@ export function CardHeader({
                 ) : null}
                 <HeadingBase as={level} variant="title" className={titleLines[lines]}>
                     {href ? (
-                        <LinkOverlayBase href={href} className="rounded-xs" {...(onNavigate ? { onNavigate } : {})}>
+                        <LinkOverlayBase
+                            data-card-link
+                            href={href}
+                            className="rounded-xs"
+                            {...(onNavigate ? { onNavigate } : {})}
+                        >
                             {title}
                         </LinkOverlayBase>
                     ) : (

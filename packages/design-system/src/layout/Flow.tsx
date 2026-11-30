@@ -69,6 +69,9 @@ interface GridOwnProps {
     /** The grid's columns by what it holds: `metrics` tiles, `content` cards (the default), an `overview`'s cards,
      *  `details` in two columns from md, `pairs` from lg, or `posters`. */
     variant?: 'metrics' | 'content' | 'overview' | 'details' | 'pairs' | 'posters';
+    /** `stretch` (the default) makes a row's cards as tall as its tallest; `start` lets each hug its content, for
+     *  cards of very different lengths such as short and long lists. */
+    align?: 'stretch' | 'start';
 }
 
 type GridBaseProps = Omit<ComponentProps<typeof NinnaGrid>, 'gap' | 'minChildWidth' | 'columns'> & GridOwnProps;
@@ -76,7 +79,9 @@ type GridBaseProps = Omit<ComponentProps<typeof NinnaGrid>, 'gap' | 'minChildWid
 type GridProps = Unstyled<GridBaseProps> & GridOwnProps;
 
 /** The grid for the design system's own compositions, which may fit it to their layout with a class. */
-export function GridBase({ variant = 'content', ...props }: GridBaseProps) {
+export function GridBase({ variant = 'content', align = 'stretch', className, ...rest }: GridBaseProps) {
+    const props = { ...rest, className: [align === 'start' ? 'items-start' : '', className].filter(Boolean).join(' ') };
+
     if (variant === 'posters')
         return (
             <NinnaGrid
