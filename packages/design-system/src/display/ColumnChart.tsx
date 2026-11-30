@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useId, useState } from 'react';
 
-import { Text } from '../typography/Typography';
+import { Text, TextBase } from '../typography/Typography';
 import type { MeterSeries } from './StackedMeter';
 
 /** One column: when its bucket starts and its value. */
@@ -30,6 +30,20 @@ interface ColumnChartProps {
     summary: string;
     /** `sm` (the default) is a 96px plot, `md` a 144px plot for a chart that leads its card. */
     size?: 'sm' | 'md';
+    /** Formats the scale's values, shorter than `formatValue`, such as "4 h"; the default is `formatValue`. */
+    formatAxis?: (value: number) => string;
+    /** The top of the scale for the period's peak, a round value at or above it, such as 4 hours for 3 h 50 min; the
+     *  default rounds up to 1, 2 or 5 times a power of ten. */
+    niceMaximum?: (peak: number) => number;
+}
+
+/** Rounds `peak` up to 1, 2, 2.5 or 5 times a power of ten. */
+function niceCeiling(peak: number): number {
+    if (peak <= 0) return 0;
+
+    const power = 10 ** Math.floor(Math.log10(peak));
+
+    return ([1, 2, 2.5, 5, 10].find((step) => step * power >= peak) ?? 10) * power;
 }
 
 /** Past this many columns they part by a hairline rather than 2px, so a year of weeks still fits a phone. */
@@ -48,7 +62,7 @@ function tickIndexes(count: number): Set<number> {
 }
 
 /** One measure over a period as columns, such as time played per day, from a shared baseline under faint gridlines at
- *  half and full scale, the peak's value marking the top. A column is one block in the first series colour, or its
+ *  half and full scale under a round top at or above the peak. A column is one block in the first series colour, or its
  *  parts stacked in their series colours, with 4px rounded tops; a bucket with nothing is a stub on the baseline. The
  *  time axis labels every column up to 14, five evenly past that. The readout above names the column under the
  *  pointer or a finger, or the keyboard's (arrow keys, Home, End; Escape lets go), marked by a guide line while the
@@ -63,6 +77,8 @@ export function ColumnChart({
     keyboardHint,
     summary,
     size = 'sm',
+    formatAxis = formatValue,
+    niceMaximum = niceCeiling,
 }: ColumnChartProps) {
     const [hovered, setHovered] = useState<number | null>(null);
     const readoutId = useId();
@@ -71,6 +87,8 @@ export function ColumnChart({
     const active = hovered !== null && hovered <= last ? hovered : null;
     const current = active === null ? undefined : bars[active];
     const peak = Math.max(0, ...bars.map((bar) => bar.value));
+    // The scale's top: a round value at or above the peak, so gridlines fall on round values.
+    const top = peak > 0 ? Math.max(peak, niceMaximum(peak)) : 0;
     const ticks = tickIndexes(bars.length);
     const plotHeight = size === 'md' ? 'h-36' : 'h-24';
 
@@ -110,16 +128,24 @@ export function ColumnChart({
     }
 
     return (
-        <figure data-slot="column-chart" className="flex min-w-0 flex-col gap-2">
-            <figcaption className="flex min-h-4 min-w-0 items-baseline justify-between gap-3">
-                <Text as="span" variant="caption" tone="muted" truncate>
+        <figure data-slot="column-chart" className="@container flex min-w-0 flex-col gap-2">
+            {/* The caption and the readout share a line once the chart is 28rem wide, and stack below that, so neither
+                is squeezed; each keeps to one line, cut off with an ellipsis. */}
+            <figcaption className="flex min-w-0 flex-col gap-0.5 @md:flex-row @md:items-baseline @md:justify-between @md:gap-3">
+                <TextBase as="span" variant="caption" tone="muted" className="block min-w-0 shrink-0 truncate">
                     {label}
-                </Text>
+                </TextBase>
                 {/* The column being read, or the period's summary; announced as it changes. */}
-                <span id={readoutId} aria-live="polite" className="min-w-0">
-                    <Text as="span" variant="caption" tone={current ? 'default' : 'muted'} numeric truncate>
+                <span id={readoutId} aria-live="polite" className="block min-w-0">
+                    <TextBase
+                        as="span"
+                        variant="caption"
+                        tone={current ? 'default' : 'muted'}
+                        numeric
+                        className="block truncate @md:text-end"
+                    >
                         {current ? `${formatTime(current.start)} · ${formatValue(current.value)}` : summary}
-                    </Text>
+                    </TextBase>
                 </span>
             </figcaption>
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2">
@@ -186,9 +212,9 @@ export function ColumnChart({
                     aria-hidden="true"
                     className={`text-fg-muted text-2xs flex ${plotHeight} flex-col justify-between tabular-nums`}
                 >
-                    <span className="-mt-1.5 leading-3.5">{peak > 0 ? formatValue(peak) : ''}</span>
-                    <span className="leading-3.5">{peak > 0 ? formatValue(peak / 2) : ''}</span>
-                    <span className="-mb-1.5 leading-3.5">{formatValue(0)}</span>
+                    <span className="-mt-1.5 leading-3.5">{top > 0 ? formatAxis(top) : ''}</span>
+                    <span className="leading-3.5">{top > 0 ? formatAxis(top / 2) : ''}</span>
+                    <span className="-mb-1.5 leading-3.5">{formatAxis(0)}</span>
                 </div>
                 <div
                     aria-hidden="true"

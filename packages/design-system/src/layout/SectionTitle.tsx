@@ -45,8 +45,9 @@ export function SectionTitle({
     size?: 'sm' | 'md';
 }) {
     return (
-        <div className="flex min-w-0 items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
+        // The title keeps its width; actions that don't fit beside it wrap under it, at the end, rather than cut it short.
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <div className="flex max-w-full min-w-0 shrink-0 items-center gap-2">
                 {icon ? (
                     <span
                         aria-hidden="true"
@@ -67,7 +68,9 @@ export function SectionTitle({
                 </Heading>
                 <Count count={count} label={countLabel} loading={countLoading ?? loading} tone={countTone} />
             </div>
-            {actions ? <div className={`flex min-w-0 items-center ${ghostEdgeClassName}`}>{actions}</div> : null}
+            {actions ? (
+                <div className={`ms-auto flex max-w-full min-w-0 items-center ${ghostEdgeClassName}`}>{actions}</div>
+            ) : null}
         </div>
     );
 }
