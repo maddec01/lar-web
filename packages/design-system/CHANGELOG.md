@@ -1,5 +1,11 @@
 # @lar-works/design-system
 
+## 0.10.4
+
+### Patch Changes
+
+- [#53](https://github.com/maddec01/lar-web/pull/53) [`90efe74`](https://github.com/maddec01/lar-web/commit/90efe747b50454b460de5abf1d53b5994c4da2b7) Thanks [@maddec01](https://github.com/maddec01)! - `ViewToggle` and `CollectionViewToggle` keep their icon buttons' hit area inside the track, so picking a view no longer scrolls the group or shows a scrollbar inside it.
+
 ## 0.10.3
 
 ### Patch Changes
