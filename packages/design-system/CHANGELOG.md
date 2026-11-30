@@ -1,5 +1,14 @@
 # @lar-works/design-system
 
+## 0.10.1
+
+### Patch Changes
+
+- [#47](https://github.com/maddec01/lar-web/pull/47) [`9f146f0`](https://github.com/maddec01/lar-web/commit/9f146f0ca167b9d247055004c31b2d27b1255d8d) Thanks [@maddec01](https://github.com/maddec01)! - `ColumnChart` stacks a column's `segments` in their series colours, takes `size="md"`, `formatTick`, gridlines at half
+  and full scale, labels every column up to 14 and marks the column being read by a guide line. `RankedList` takes
+  `featured` (the first row leads with a large cover), `density="compact"` one-line rows and `aspect="circle"`.
+  `MetricOverview` takes `divided`.
+
 ## 0.10.0
 
 ### Minor Changes
