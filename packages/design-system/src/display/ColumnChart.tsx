@@ -1,12 +1,16 @@
 import { type KeyboardEvent, type PointerEvent, useId, useState } from 'react';
 
 import { Text } from '../typography/Typography';
+import type { MeterSeries } from './StackedMeter';
 
 /** One column: when its bucket starts and its value. */
 export interface ColumnChartBar {
     /** When the bucket starts, in milliseconds since the epoch. */
     start: number;
     value: number;
+    /** The column's parts, stacked from the baseline in this order, each in its series colour; their values add up to
+     *  `value`. Without them the column is one block in the first series colour. */
+    segments?: readonly { series: MeterSeries; value: number }[];
 }
 
 interface ColumnChartProps {
@@ -16,30 +20,49 @@ interface ColumnChartProps {
     bars: readonly ColumnChartBar[];
     formatValue: (value: number) => string;
     formatTime: (timestamp: number) => string;
+    /** A column's label on the time axis, shorter than `formatTime`, such as "Tue 24"; the default is `formatTime`. */
+    formatTick?: (timestamp: number) => string;
     /** Heads the readings table's time column. */
     timeLabel: string;
     /** Tells keyboard users how to read each column, such as "Use the arrow keys to read each day". */
     keyboardHint: string;
     /** What the readout says before a column is read, such as the busiest day. */
     summary: string;
+    /** `sm` (the default) is a 96px plot, `md` a 144px plot for a chart that leads its card. */
+    size?: 'sm' | 'md';
 }
 
 /** Past this many columns they part by a hairline rather than 2px, so a year of weeks still fits a phone. */
 const DENSE = 31;
 
-/** One measure over a period as columns, such as time played per day, from a shared baseline: the first series
- *  colour, 4px rounded tops, and a stub on the baseline for a bucket with nothing. The peak's value marks the top of
- *  the scale. The readout above names the column under the pointer or a finger, or the keyboard's (arrow keys, Home,
- *  End; Escape lets go), whose whole column is washed so even an empty bucket shows it is read; a hidden table reads
- *  every bucket to screen readers. */
+/** Up to this many columns, each has its own label on the time axis; past it, five spread evenly. */
+const LABELLED = 14;
+
+const seriesFill: Record<MeterSeries, string> = { 1: 'bg-series-1', 2: 'bg-series-2', 3: 'bg-series-3' };
+
+/** The columns the time axis labels: every one when there are few, else five spread from first to last. */
+function tickIndexes(count: number): Set<number> {
+    if (count <= LABELLED) return new Set(Array.from({ length: count }, (_, index) => index));
+
+    return new Set(Array.from({ length: 5 }, (_, step) => Math.round((step * (count - 1)) / 4)));
+}
+
+/** One measure over a period as columns, such as time played per day, from a shared baseline under faint gridlines at
+ *  half and full scale, the peak's value marking the top. A column is one block in the first series colour, or its
+ *  parts stacked in their series colours, with 4px rounded tops; a bucket with nothing is a stub on the baseline. The
+ *  time axis labels every column up to 14, five evenly past that. The readout above names the column under the
+ *  pointer or a finger, or the keyboard's (arrow keys, Home, End; Escape lets go), marked by a guide line while the
+ *  others dim; a hidden table reads every bucket to screen readers. */
 export function ColumnChart({
     label,
     bars,
     formatValue,
     formatTime,
+    formatTick = formatTime,
     timeLabel,
     keyboardHint,
     summary,
+    size = 'sm',
 }: ColumnChartProps) {
     const [hovered, setHovered] = useState<number | null>(null);
     const readoutId = useId();
@@ -48,6 +71,8 @@ export function ColumnChart({
     const active = hovered !== null && hovered <= last ? hovered : null;
     const current = active === null ? undefined : bars[active];
     const peak = Math.max(0, ...bars.map((bar) => bar.value));
+    const ticks = tickIndexes(bars.length);
+    const plotHeight = size === 'md' ? 'h-36' : 'h-24';
 
     function step(event: KeyboardEvent<HTMLDivElement>) {
         if (event.key === 'Escape') {
@@ -92,7 +117,7 @@ export function ColumnChart({
                 </Text>
                 {/* The column being read, or the period's summary; announced as it changes. */}
                 <span id={readoutId} aria-live="polite" className="min-w-0">
-                    <Text as="span" variant="caption" numeric truncate>
+                    <Text as="span" variant="caption" tone={current ? 'default' : 'muted'} numeric truncate>
                         {current ? `${formatTime(current.start)} · ${formatValue(current.value)}` : summary}
                     </Text>
                 </span>
@@ -111,52 +136,89 @@ export function ColumnChart({
                     onPointerMove={trackPointer}
                     onPointerDown={trackPointer}
                     onPointerLeave={() => setHovered(null)}
-                    className={`focus-ring border-line flex h-24 min-w-0 touch-pan-y items-end rounded-sm border-b ${
-                        bars.length > DENSE ? 'gap-px' : 'gap-0.5'
-                    }`}
+                    className={`focus-ring relative ${plotHeight} min-w-0 touch-pan-y rounded-sm`}
+                >
+                    {/* Gridlines at full and half scale, then the firmer baseline: the scale's zero. */}
+                    <div aria-hidden="true" className="border-line/60 absolute inset-x-0 top-0 border-t" />
+                    <div aria-hidden="true" className="border-line/60 absolute inset-x-0 top-1/2 border-t" />
+                    <div aria-hidden="true" className="border-line absolute inset-x-0 bottom-0 border-b" />
+                    <div
+                        className={`relative flex h-full min-w-0 items-end ${bars.length > DENSE ? 'gap-px' : 'gap-0.5'}`}
+                    >
+                        {bars.map((bar, index) => (
+                            <div
+                                key={bar.start}
+                                aria-hidden="true"
+                                className="relative flex h-full min-w-0 flex-1 items-end justify-center"
+                            >
+                                {active === index ? (
+                                    <span className="bg-line-strong absolute inset-y-0 left-1/2 w-px -translate-x-1/2" />
+                                ) : null}
+                                <div
+                                    className={`relative flex w-full max-w-12 flex-col-reverse overflow-hidden rounded-t-[4px] transition-opacity motion-reduce:transition-none ${
+                                        bar.value > 0 ? '' : 'bg-track'
+                                    } ${active !== null && active !== index ? 'opacity-45' : ''}`}
+                                    style={{
+                                        height:
+                                            bar.value > 0 && peak > 0
+                                                ? `max(3px, ${(bar.value / peak) * 100}%)`
+                                                : '2px',
+                                    }}
+                                >
+                                    {bar.value > 0
+                                        ? (bar.segments ?? [{ series: 1 as const, value: bar.value }])
+                                              .filter((segment) => segment.value > 0)
+                                              .map((segment) => (
+                                                  <div
+                                                      key={segment.series}
+                                                      className={`${seriesFill[segment.series]} w-full shrink-0`}
+                                                      style={{ height: `${(segment.value / bar.value) * 100}%` }}
+                                                  />
+                                              ))
+                                        : null}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {/* The scale: the peak at the top, half way, zero at the baseline. */}
+                <div
+                    aria-hidden="true"
+                    className={`text-fg-muted text-2xs flex ${plotHeight} flex-col justify-between tabular-nums`}
+                >
+                    <span className="-mt-1.5 leading-3.5">{peak > 0 ? formatValue(peak) : ''}</span>
+                    <span className="leading-3.5">{peak > 0 ? formatValue(peak / 2) : ''}</span>
+                    <span className="-mb-1.5 leading-3.5">{formatValue(0)}</span>
+                </div>
+                <div
+                    aria-hidden="true"
+                    className={`col-start-1 mt-2 flex min-w-0 ${bars.length > DENSE ? 'gap-px' : 'gap-0.5'}`}
                 >
                     {bars.map((bar, index) => (
-                        <div
+                        // Past a few columns, the first and last labels keep inside the plot's edges.
+                        <span
                             key={bar.start}
-                            aria-hidden="true"
-                            className={`flex h-full min-w-0 flex-1 items-end justify-center rounded-t-[4px] ${
-                                active === index ? 'bg-fill-hover' : ''
+                            className={`flex min-w-0 flex-1 overflow-visible ${
+                                bars.length > LABELLED && index === 0
+                                    ? 'justify-start'
+                                    : bars.length > LABELLED && index === last
+                                      ? 'justify-end'
+                                      : 'justify-center'
                             }`}
                         >
-                            <div
-                                className={`w-full max-w-12 rounded-t-[4px] transition-opacity motion-reduce:transition-none ${
-                                    bar.value > 0 ? 'bg-series-1' : 'bg-track'
-                                } ${active !== null && active !== index ? 'opacity-45' : ''}`}
-                                style={{
-                                    height:
-                                        bar.value > 0 && peak > 0 ? `max(3px, ${(bar.value / peak) * 100}%)` : '2px',
-                                }}
-                            />
-                        </div>
+                            {ticks.has(index) ? (
+                                <Text
+                                    as="span"
+                                    variant="caption"
+                                    tone={active === index ? 'default' : 'muted'}
+                                    numeric
+                                    nowrap
+                                >
+                                    {formatTick(bar.start)}
+                                </Text>
+                            ) : null}
+                        </span>
                     ))}
-                </div>
-                {/* The scale: the peak at the top, zero at the baseline. */}
-                <div
-                    aria-hidden="true"
-                    className="text-fg-muted text-2xs flex h-24 flex-col justify-between tabular-nums"
-                >
-                    <span className="leading-3.5">{peak > 0 ? formatValue(peak) : ''}</span>
-                    <span className="leading-3.5">{formatValue(0)}</span>
-                </div>
-                <div
-                    aria-hidden="true"
-                    className={`col-start-1 mt-2 flex gap-3 ${bars.length > 1 ? 'justify-between' : 'justify-center'}`}
-                >
-                    {bars[0] ? (
-                        <Text as="span" variant="caption" tone="muted" numeric>
-                            {formatTime(bars[0].start)}
-                        </Text>
-                    ) : null}
-                    {last > 0 && bars[last] ? (
-                        <Text as="span" variant="caption" tone="muted" numeric>
-                            {formatTime(bars[last].start)}
-                        </Text>
-                    ) : null}
                 </div>
             </div>
             {/* A table ignores sr-only's 1px box and overflow, so it hides inside a block that honours them; on its own

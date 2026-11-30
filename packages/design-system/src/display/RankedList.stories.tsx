@@ -65,3 +65,9 @@ export const WithoutArtwork: Story = {
         ],
     },
 };
+
+/** The first row leads with a large cover; the rest are one line each. */
+export const FeaturedCompact: Story = { args: { featured: true, density: 'compact' } };
+
+/** People in circles. */
+export const Circles: Story = { args: { label: 'Top artists', aspect: 'circle', featured: true, density: 'compact' } };
