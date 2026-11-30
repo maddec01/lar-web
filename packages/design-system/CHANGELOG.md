@@ -1,5 +1,12 @@
 # @lar-works/design-system
 
+## 0.10.3
+
+### Patch Changes
+
+- [#51](https://github.com/maddec01/lar-web/pull/51) [`698539f`](https://github.com/maddec01/lar-web/commit/698539f038c74f5be8ed5c8527f5b38c48b42410) Thanks [@maddec01](https://github.com/maddec01)! - `DrilldownBrowseSelector` with a single group opens straight on its searchable list, without a way back; `backLabel` is
+  optional.
+
 ## 0.10.2
 
 ### Patch Changes
