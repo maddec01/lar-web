@@ -35,6 +35,12 @@ interface RankedListProps {
 /** A dense ranked list, such as a dashboard's top albums: each row its rank, an optional cover, its title over a
  *  muted line, the ranked measure at its end and a hairline bar of its share of the first row's measure in the first
  *  series colour. A row with a page links there as a whole, its fill lifting under the pointer and with focus. */
+/** A row's share of the first row's measure, in percent: at least a sliver when it has any, never past the whole (a
+ *  row can briefly outrank the first while a re-ranked list loads). */
+function share(amount: number, first: number): number {
+    return amount > 0 && first > 0 ? Math.min(100, Math.max(2, (amount / first) * 100)) : 0;
+}
+
 export function RankedList({ label, rows, aspect, onNavigate }: RankedListProps) {
     const first = rows[0]?.amount ?? 0;
 
@@ -86,7 +92,7 @@ export function RankedList({ label, rows, aspect, onNavigate }: RankedListProps)
                             >
                                 <span
                                     className="bg-series-1 block h-full rounded-full"
-                                    style={{ width: `${first > 0 ? Math.max(2, (row.amount / first) * 100) : 0}%` }}
+                                    style={{ width: `${share(row.amount, first)}%` }}
                                 />
                             </span>
                         </span>
