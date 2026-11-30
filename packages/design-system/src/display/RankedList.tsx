@@ -35,7 +35,8 @@ interface RankedListProps {
      *  hairline. */
     featured?: boolean;
     /** `comfortable` (the default) rows are a title over a muted line with a hairline of the row's share of the first
-     *  row's measure; `compact` rows are one line, the muted line after the title, without a hairline. */
+     *  row's measure, left out when every row ties; `compact` rows are one line, the muted line after the title only
+     *  when it fits whole, without a hairline. */
     density?: 'comfortable' | 'compact';
     /** Called with a row's `href` on a plain left click, for the app's router. */
     onNavigate?: (href: string) => void;
@@ -100,6 +101,8 @@ export function RankedList({
     onNavigate,
 }: RankedListProps) {
     const first = rows[0]?.amount ?? 0;
+    // When every row has the same measure, full bars on each say nothing; they show only when rows differ.
+    const bars = rows.some((row) => row.amount !== first);
 
     return (
         <ol aria-label={label} data-slot="ranked-list" className="-mx-row-inset flex min-w-0 flex-col">
@@ -135,7 +138,7 @@ export function RankedList({
                                         </Text>
                                     ) : null}
                                 </span>
-                                <span className="text-fg shrink-0 self-start pt-5 text-base leading-6 font-semibold tabular-nums">
+                                <span className="text-fg shrink-0 self-center text-base leading-6 font-semibold tabular-nums">
                                     {row.value}
                                 </span>
                             </LinkBoxBase>
@@ -156,7 +159,9 @@ export function RankedList({
                                 ) : null}
                                 {/* The title keeps its width while the muted line takes what's left, each cut off
                                     with an ellipsis rather than running under the value. */}
-                                <span className="flex min-w-0 flex-1 items-baseline gap-1.5 overflow-hidden">
+                                {/* One line: the title keeps its width, and a muted line that doesn't fit whole
+                                    beside it wraps out of sight rather than being cut. */}
+                                <span className="flex h-5 min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 overflow-hidden">
                                     <TextBase
                                         as="span"
                                         variant="label"
@@ -180,8 +185,7 @@ export function RankedList({
                                             as="span"
                                             variant="caption"
                                             tone="muted"
-                                            className="hidden min-w-0 flex-1 truncate sm:block"
-                                            title={row.subtitle}
+                                            className="hidden shrink-0 whitespace-nowrap sm:block"
                                         >
                                             {row.subtitle}
                                         </TextBase>
@@ -217,15 +221,17 @@ export function RankedList({
                                         {row.subtitle}
                                     </Text>
                                 ) : null}
-                                <span
-                                    aria-hidden="true"
-                                    className="bg-track mt-0.5 h-0.5 w-full overflow-hidden rounded-full"
-                                >
+                                {bars ? (
                                     <span
-                                        className="bg-series-1 block h-full rounded-full"
-                                        style={{ width: `${share(row.amount, first)}%` }}
-                                    />
-                                </span>
+                                        aria-hidden="true"
+                                        className="bg-track mt-0.5 h-0.5 w-full overflow-hidden rounded-full"
+                                    >
+                                        <span
+                                            className="bg-series-1 block h-full rounded-full"
+                                            style={{ width: `${share(row.amount, first)}%` }}
+                                        />
+                                    </span>
+                                ) : null}
                             </span>
                         </LinkBoxBase>
                     </li>
