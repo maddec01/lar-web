@@ -57,3 +57,21 @@ export const Empty: Story = {
 export const SingleColumn: Story = {
     args: { bars: [{ start, value: 42 }], summary: 'Busiest: Tue, Nov 24 · 42 min' },
 };
+
+/** Each column stacked by kind, in the series colours, on the taller plot. */
+export const Stacked: Story = {
+    args: {
+        size: 'md',
+        formatTick: (timestamp: number) =>
+            new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(timestamp),
+        bars: minutes.map((value, index) => ({
+            start: start + index * DAY,
+            value,
+            segments: [
+                { series: 1, value: Math.round(value * 0.2) },
+                { series: 2, value: Math.round(value * 0.1) },
+                { series: 3, value: value - Math.round(value * 0.2) - Math.round(value * 0.1) },
+            ],
+        })),
+    },
+};
