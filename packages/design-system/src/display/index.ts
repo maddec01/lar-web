@@ -6,6 +6,7 @@ export { Card, CardHeader, type CardProps } from './Card';
 export { ChangeList, type ChangeListItem } from './ChangeList';
 export { CheckList, type CheckListItem } from './CheckList';
 export { CodeBlock } from './CodeBlock';
+export { ColumnChart, type ColumnChartBar } from './ColumnChart';
 export { Comment, CommentList } from './Comment';
 export { CopyButton } from './CopyButton';
 export { DataTable, type DataTableCell, type DataTableRow } from './DataTable';
@@ -25,10 +26,12 @@ export { PropertySheet, type PropertySheetRow, type PropertySheetTag } from './P
 export { QrCode } from './QrCode';
 export { RadioChoice } from './RadioChoice';
 export { RichText, type RichTextFormat } from './RichText';
+export { RankedList, type RankedListRow } from './RankedList';
 export { RowList, RowListItem } from './RowList';
 export { LegendSwatch, MeterLegend, type MeterSegment, type MeterSeries, StackedMeter } from './StackedMeter';
 export { StepList } from './StepList';
 export { TextPreview } from './TextPreview';
+export { MetricOverview } from './MetricOverview';
 export { TimeSeriesChart, TimeSeriesChartSkeleton, type TimeSeriesPoint } from './TimeSeriesChart';
 
 export { Count, type CountTone } from './Count';
