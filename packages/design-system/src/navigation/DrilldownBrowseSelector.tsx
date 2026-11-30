@@ -35,8 +35,8 @@ interface DrilldownBrowseSelectorProps {
     icon?: ReactNode;
     /** The first choice, which clears every group, such as "All music". */
     allLabel: string;
-    /** The way back from a group to the list of groups, such as "Back". */
-    backLabel: string;
+    /** The way back from a group to the list of groups, such as "Back"; unused with a single group. */
+    backLabel?: string;
     /** A choice shown but unavailable under the first, such as one that needs setting up. */
     disabledOptionLabel?: string;
     /** The groups to drill into, such as genres and decades, each with its items. */
@@ -59,7 +59,9 @@ export function DrilldownBrowseSelector({
     const [open, setOpen] = useState(false);
     const [groupId, setGroupId] = useState<string | null>(null);
     const [query, setQuery] = useState('');
-    const group = groups.find(({ id }) => id === groupId);
+    // A single group has nothing to choose between: it opens straight on its list, without a way back.
+    const single = groups.length === 1;
+    const group = single ? groups[0] : groups.find(({ id }) => id === groupId);
     const normalizedQuery = normalizeSearch(query);
     const filteredItems = useMemo(
         () => group?.items.filter((item) => normalizeSearch(item.label).includes(normalizedQuery)) ?? [],
@@ -126,21 +128,25 @@ export function DrilldownBrowseSelector({
                     </div>
                 ) : (
                     <div className="space-y-2">
-                        <button
-                            {...tabbable}
-                            className="hover:bg-fill-hover focus-ring flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors"
-                            type="button"
-                            onClick={() => {
-                                setQuery('');
-                                setGroupId(null);
-                            }}
-                        >
-                            <span aria-hidden="true" className="size-4 shrink-0 rotate-90 [&>svg]:size-full">
-                                <ChevronDownIcon />
-                            </span>
-                            {backLabel}
-                        </button>
-                        <div className="bg-line h-px" />
+                        {single ? null : (
+                            <>
+                                <button
+                                    {...tabbable}
+                                    className="hover:bg-fill-hover focus-ring flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors"
+                                    type="button"
+                                    onClick={() => {
+                                        setQuery('');
+                                        setGroupId(null);
+                                    }}
+                                >
+                                    <span aria-hidden="true" className="size-4 shrink-0 rotate-90 [&>svg]:size-full">
+                                        <ChevronDownIcon />
+                                    </span>
+                                    {backLabel}
+                                </button>
+                                <div className="bg-line h-px" />
+                            </>
+                        )}
                         {group.searchLabel ? (
                             <div className="relative">
                                 <span className="text-fg-muted pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 [&>svg]:size-full">
