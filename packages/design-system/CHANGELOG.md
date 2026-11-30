@@ -1,5 +1,14 @@
 # @lar-works/design-system
 
+## 0.10.0
+
+### Minor Changes
+
+- [#45](https://github.com/maddec01/lar-web/pull/45) [`51405f0`](https://github.com/maddec01/lar-web/commit/51405f015a42df9ee7a5add8a22b92b9afa53d78) Thanks [@maddec01](https://github.com/maddec01)! - `Grid` takes `align="start"` so cards of different lengths hug their content. `ColumnChart` shows its peak on a scale,
+  washes the column being read, reads by touch and with Escape like TimeSeriesChart, narrows its gaps past 31 columns
+  and keeps its hidden table from stretching the page. A Card lifts as a whole only for its own link, not for links in
+  its rows, and a CardHeader centres a lone title on its tile. `RankedList` caps a row's share bar at the whole.
+
 ## 0.9.0
 
 ### Minor Changes
