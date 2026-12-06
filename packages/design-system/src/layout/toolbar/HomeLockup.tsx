@@ -36,7 +36,7 @@ export function ProductLockup({
             role={label ? 'img' : undefined}
             aria-label={label}
             aria-hidden={label ? undefined : true}
-            className={`inline-flex shrink-0 items-baseline leading-none ${size === 'lg' ? 'text-2xl' : 'text-xl'}`}
+            className={`inline-block shrink-0 leading-none whitespace-nowrap ${size === 'lg' ? 'text-2xl' : 'text-xl'}`}
         >
             <span aria-hidden="true" className="contents">
                 <BrandMark label="" size={size} />
