@@ -1,5 +1,11 @@
 # @lar-works/design-system
 
+## 0.10.5
+
+### Patch Changes
+
+- [#56](https://github.com/maddec01/lar-web/pull/56) [`5fd508e`](https://github.com/maddec01/lar-web/commit/5fd508ec702cb20deedd82fab43f28e78e093f73) Thanks [@maddec01](https://github.com/maddec01)! - Align the `BrandMark` and `ProductLockup` SVG mark on the inline text baseline instead of flex `items-baseline`, fixing vertical misalignment between the L mark and "ar" in Safari.
+
 ## 0.10.4
 
 ### Patch Changes
