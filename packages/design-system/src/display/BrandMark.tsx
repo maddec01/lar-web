@@ -30,9 +30,9 @@ export function BrandMark({
         <span
             role="img"
             aria-label={label}
-            className={`lar-brand-mark inline-flex shrink-0 items-baseline leading-none ${sizes[size]}`}
+            className={`lar-brand-mark inline-block shrink-0 leading-none whitespace-nowrap ${sizes[size]}`}
         >
-            <svg aria-hidden viewBox="0 0 100 100" className="mr-[0.07em] size-[0.705em] shrink-0">
+            <svg aria-hidden viewBox="0 0 100 100" className="mr-[0.07em] inline size-[0.705em] align-baseline">
                 <path d={MARK_L} fill="currentColor" />
                 <path d={MARK_S} fill="var(--color-brand-mark)" />
             </svg>
