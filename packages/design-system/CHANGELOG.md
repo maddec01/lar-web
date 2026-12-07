@@ -1,5 +1,11 @@
 # @lar-works/design-system
 
+## 0.10.6
+
+### Patch Changes
+
+- [#59](https://github.com/maddec01/lar-web/pull/59) [`93d51a8`](https://github.com/maddec01/lar-web/commit/93d51a805a490b693e7db6e1cd755d7a6ea107c3) Thanks [@maddec01](https://github.com/maddec01)! - Mount `CopyButton`'s plain-HTTP fallback `<textarea>` inside the active `dialog` or `alertdialog` focus scope so copying works inside focus-trapped modals when `navigator.clipboard` is unavailable.
+
 ## 0.10.5
 
 ### Patch Changes
