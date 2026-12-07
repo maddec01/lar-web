@@ -44,7 +44,7 @@ export function CopyButton({
         return () => window.clearTimeout(timer);
     }, [copiedValue]);
 
-    const copy = async () => {
+    const copy = async (trigger: HTMLButtonElement) => {
         setCopying(true);
 
         let done = false;
@@ -54,10 +54,10 @@ export function CopyButton({
                 await navigator.clipboard.writeText(value);
                 done = true;
             } else {
-                done = copySelection(value);
+                done = copySelection(value, trigger);
             }
         } catch {
-            done = copySelection(value);
+            done = copySelection(value, trigger);
         } finally {
             setCopiedValue(done ? value : null);
             setCopying(false);
@@ -68,7 +68,12 @@ export function CopyButton({
 
     if (presentation === 'text')
         return (
-            <Button variant="secondary" size="sm" aria-label={label} onClick={() => void copy()}>
+            <Button
+                variant="secondary"
+                size="sm"
+                aria-label={label}
+                onClick={(event) => void copy(event.currentTarget)}
+            >
                 {copied ? copiedLabel : copyText}
             </Button>
         );
@@ -79,22 +84,36 @@ export function CopyButton({
             aria-label={copied ? copiedLabel : label}
             title={copied ? copiedLabel : label}
             loading={copying}
-            onClick={copy}
+            onClick={(event) => void copy(event.currentTarget)}
             tone={copied ? 'success' : 'neutral'}
         />
     );
 }
 
-function copySelection(value: string): boolean {
+function copySelection(value: string, trigger?: HTMLElement | null): boolean {
     if (typeof document.execCommand !== 'function') return false;
 
     const previousFocus = document.activeElement;
+    const anchor =
+        previousFocus instanceof HTMLElement &&
+        previousFocus.isConnected &&
+        previousFocus !== document.body &&
+        previousFocus !== document.documentElement
+            ? previousFocus
+            : trigger?.isConnected
+              ? trigger
+              : null;
+    const container =
+        anchor?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ??
+        (anchor?.parentElement && anchor.parentElement !== document.documentElement
+            ? anchor.parentElement
+            : document.body);
     const input = document.createElement('textarea');
 
     input.value = value;
     input.readOnly = true;
     input.className = 'fixed -left-full top-0 opacity-0';
-    document.body.append(input);
+    container.append(input);
     input.focus({ preventScroll: true });
     input.select();
 
@@ -105,6 +124,6 @@ function copySelection(value: string): boolean {
     } finally {
         input.remove();
 
-        if (previousFocus instanceof HTMLElement) previousFocus.focus();
+        if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     }
 }
